@@ -7,6 +7,8 @@ struct ProfileScreen: View
     @AppStorage("selectedTheme") private var selectedTheme = AppTheme.core.rawValue
     @AppStorage("displayName") private var displayName = "Tommy"
     @AppStorage("profileInitial") private var profileInitial = "T"
+    @AppStorage("developerMode") private var developerMode = false
+    
     @State private var showEditProfile = false
     
     let themeColumns = [
@@ -123,18 +125,43 @@ struct ProfileScreen: View
                     .background(themeCard)
                     .cornerRadius(20)
                     
+                    // Developer tools section.
+                    VStack(alignment: .leading, spacing: 14)
+                    {
+                        Text("Developer")
+                            .font(.title2)
+                            .fontWeight(.bold)
+                            .foregroundColor(.white)
+                        
+                        Toggle(isOn: $developerMode)
+                        {
+                            VStack(alignment: .leading, spacing: 2)
+                            {
+                                Text("Unlock All Themes")
+                                    .foregroundColor(.white)
+                                
+                                Text("Testing mode for viewing locked themes.")
+                                    .font(.caption)
+                                    .foregroundColor(themeSecondaryText)
+                            }
+                        }
+                        .tint(themeAccent)
+                    }
+                    .padding()
+                    .background(themeCard)
+                    .cornerRadius(20)
+                    
                     Spacer()
                 }
                 .padding()
-                
-                .sheet(isPresented: $showEditProfile)
-                {
-                    EditProfileSheet(
-                        displayName: $displayName,
-                        profileInitial: $profileInitial
-                    )
-                }
             }
+        }
+        .sheet(isPresented: $showEditProfile)
+        {
+            EditProfileSheet(
+                displayName: $displayName,
+                profileInitial: $profileInitial
+            )
         }
     }
 }
@@ -195,14 +222,28 @@ struct ThemeOptionCard: View
     @Binding var selectedTheme: String
     var currentLevel: Int
     
+    @AppStorage("developerMode") private var developerMode = false
+    
     var isUnlocked: Bool
     {
-        return currentLevel >= theme.requiredLevel
+        return currentLevel >= theme.requiredLevel || developerMode
     }
     
     var isSelected: Bool
     {
         return selectedTheme == theme.rawValue
+    }
+    
+    // Uses readable text based on each theme card color.
+    var themePreviewText: Color
+    {
+        switch theme
+        {
+        case .neoPink, .americana, .softSage, .royale:
+            return Color.black.opacity(0.85)
+        default:
+            return Color.white
+        }
     }
     
     var body: some View
@@ -215,7 +256,7 @@ struct ThemeOptionCard: View
             }
         } label:
         {
-            VStack(alignment: .leading, spacing: 10)
+            VStack(alignment: .leading, spacing: 8)
             {
                 HStack
                 {
@@ -233,25 +274,33 @@ struct ThemeOptionCard: View
                     else if !isUnlocked
                     {
                         Image(systemName: "lock.fill")
-                            .foregroundColor(.gray)
+                            .foregroundColor(themePreviewText.opacity(0.65))
                     }
                 }
                 
+                Spacer()
+                
                 Text(theme.rawValue)
                     .font(.headline)
-                    .foregroundColor(.white)
+                    .foregroundColor(themePreviewText)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
                 
                 Text(isUnlocked ? "Unlocked" : "Level \(theme.requiredLevel)")
                     .font(.caption)
-                    .foregroundColor(.white.opacity(0.65))
+                    .foregroundColor(themePreviewText.opacity(0.65))
             }
             .padding()
-            .frame(maxWidth: .infinity, minHeight: 120, alignment: .leading)
+            .frame(height: 110)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .background(ThemeManager.card(for: theme))
             .cornerRadius(18)
             .overlay(
                 RoundedRectangle(cornerRadius: 18)
-                    .stroke(isSelected ? ThemeManager.accent(for: theme) : Color.white.opacity(0.08), lineWidth: 2)
+                    .stroke(
+                        isSelected ? ThemeManager.accent(for: theme) : Color.white.opacity(0.08),
+                        lineWidth: 2
+                    )
             )
             .scaleEffect(isSelected ? 1.02 : 1.0)
             .animation(.spring(response: 0.25), value: isSelected)

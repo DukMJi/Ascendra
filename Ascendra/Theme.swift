@@ -4,32 +4,48 @@ import SwiftUI
 enum AppTheme: String, CaseIterable
 {
     case core = "Core"
-    case bloom = "Bloom"
-    case mist = "Mist"
-    case ember = "Ember"
-    case ocean = "Ocean"
-    case forest = "Forest"
-    case midnight = "Midnight"
+    case slate = "Slate"
+    case dusk = "Dusk"
+    case glacier = "Glacier"
+    case foam = "Foam"
+    case neoPink = "Neo Pink"
+    case americana = "Americana"
+    case softSage = "Soft Sage"
+    case noirOrange = "Noir Orange"
+    case crimson = "Crimson"
+    case royale = "Royale"
+    case dustyLavender = "Dusty Lavender"
+    case midnightSakura = "Midnight Sakura"
+    case vintageTeal = "Vintage Teal"
+    case mistFade = "Mist Fade"
+    case dune = "Dune"
+    case eclipse = "Eclipse"
+    case obsidian = "Obsidian"
+    case mocha = "Mocha"
     
-    // Level needed to unlock each theme.
     var requiredLevel: Int
     {
         switch self
         {
-        case .core:
-            return 1
-        case .bloom:
-            return 2
-        case .mist:
-            return 3
-        case .ember:
-            return 4
-        case .ocean:
-            return 5
-        case .forest:
-            return 6
-        case .midnight:
-            return 7
+        case .core: return 1
+        case .slate: return 2
+        case .dusk: return 3
+        case .glacier: return 4
+        case .foam: return 5
+        case .neoPink: return 6
+        case .americana: return 7
+        case .softSage: return 8
+        case .noirOrange: return 9
+        case .crimson: return 10
+        case .royale: return 11
+        case .dustyLavender: return 12
+        case .midnightSakura: return 13
+        case .vintageTeal: return 14
+        case .mistFade: return 15
+        case .dune: return 16
+        case .eclipse: return 17
+        case .obsidian: return 18
+        case .mocha: return 19
         }
     }
 }
@@ -41,20 +57,25 @@ struct ThemeManager
     {
         switch theme
         {
-        case .core:
-            return Color(red: 15/255, green: 17/255, blue: 21/255)
-        case .bloom:
-            return Color(red: 247/255, green: 203/255, blue: 202/255)
-        case .mist:
-            return Color(red: 25/255, green: 29/255, blue: 35/255)
-        case .ember:
-            return Color(red: 16/255, green: 17/255, blue: 18/255)
-        case .ocean:
-            return Color(red: 10/255, green: 24/255, blue: 38/255)
-        case .forest:
-            return Color(red: 14/255, green: 28/255, blue: 21/255)
-        case .midnight:
-            return Color(red: 9/255, green: 10/255, blue: 20/255)
+        case .core: return Color(hex: "0F1115")
+        case .slate: return Color(hex: "31394C")
+        case .dusk: return Color(hex: "10022A")
+        case .glacier: return Color(hex: "555FA7")
+        case .foam: return Color(hex: "464850")
+        case .neoPink: return Color(hex: "36434A")
+        case .americana: return Color(hex: "334B89")
+        case .softSage: return Color(hex: "CFD864")
+        case .noirOrange: return Color(hex: "161616")
+        case .crimson: return Color(hex: "070709")
+        case .royale: return Color(hex: "0B3289")
+        case .dustyLavender: return Color(hex: "2E365A")
+        case .midnightSakura: return Color(hex: "0E1B48")
+        case .vintageTeal: return Color(hex: "121312")
+        case .mistFade: return Color(hex: "191D23")
+        case .dune: return Color(hex: "20212B")
+        case .eclipse: return Color(hex: "121312")
+        case .obsidian: return Color(hex: "0E1F2F")
+        case .mocha: return Color(hex: "282019")
         }
     }
     
@@ -62,20 +83,25 @@ struct ThemeManager
     {
         switch theme
         {
-        case .core:
-            return Color(red: 26/255, green: 31/255, blue: 39/255)
-        case .bloom:
-            return Color(red: 208/255, green: 220/255, blue: 219/255)
-        case .mist:
-            return Color(red: 35/255, green: 45/255, blue: 55/255)
-        case .ember:
-            return Color(red: 61/255, green: 77/255, blue: 85/255)
-        case .ocean:
-            return Color(red: 18/255, green: 45/255, blue: 66/255)
-        case .forest:
-            return Color(red: 28/255, green: 52/255, blue: 39/255)
-        case .midnight:
-            return Color(red: 22/255, green: 24/255, blue: 45/255)
+        case .core: return Color(hex: "1A1F27")
+        case .slate: return Color(hex: "7A7F84")
+        case .dusk: return Color(hex: "3D4D55")
+        case .glacier: return Color(hex: "6381C2")
+        case .foam: return Color(hex: "31333A")
+        case .neoPink: return Color(hex: "E5D4C8")
+        case .americana: return Color(hex: "E7A72C")
+        case .softSage: return Color(hex: "FDE8D3")
+        case .noirOrange: return Color(hex: "4B607F")
+        case .crimson: return Color(hex: "4B2D2E")
+        case .royale: return Color(hex: "FFF2DF")
+        case .dustyLavender: return Color(hex: "6B597F")
+        case .midnightSakura: return Color(hex: "27425D")
+        case .vintageTeal: return Color(hex: "3E6868")
+        case .mistFade: return Color(hex: "57707A")
+        case .dune: return Color(hex: "73766A")
+        case .eclipse: return Color(hex: "A67D43")
+        case .obsidian: return Color(hex: "27425D")
+        case .mocha: return Color(hex: "3F3028")
         }
     }
     
@@ -83,20 +109,25 @@ struct ThemeManager
     {
         switch theme
         {
-        case .core:
-            return Color(red: 243/255, green: 112/255, blue: 30/255)
-        case .bloom:
-            return Color(red: 247/255, green: 203/255, blue: 202/255)
-        case .mist:
-            return Color(red: 126/255, green: 145/255, blue: 159/255)
-        case .ember:
-            return Color(red: 197/255, green: 139/255, blue: 99/255)
-        case .ocean:
-            return Color(red: 67/255, green: 176/255, blue: 241/255)
-        case .forest:
-            return Color(red: 94/255, green: 190/255, blue: 120/255)
-        case .midnight:
-            return Color(red: 151/255, green: 132/255, blue: 255/255)
+        case .core: return Color(hex: "F3701E")
+        case .slate: return Color(hex: "EDEDED")
+        case .dusk: return Color(hex: "B58863")
+        case .glacier: return Color(hex: "D35C9C")
+        case .foam: return Color(hex: "90FDA9")
+        case .neoPink: return Color(hex: "FF4777")
+        case .americana: return Color(hex: "D13631")
+        case .softSage: return Color(hex: "657166")
+        case .noirOrange: return Color(hex: "F3701E")
+        case .crimson: return Color(hex: "F42C1D")
+        case .royale: return Color(hex: "DB3023")
+        case .dustyLavender: return Color(hex: "BD6C73")
+        case .midnightSakura: return Color(hex: "C18DB4")
+        case .vintageTeal: return Color(hex: "C94E44")
+        case .mistFade: return Color(hex: "C5BAC4")
+        case .dune: return Color(hex: "EED7A5")
+        case .eclipse: return Color(hex: "AD0013")
+        case .obsidian: return Color(hex: "87A7D0")
+        case .mocha: return Color(hex: "CD9B73")
         }
     }
     
@@ -104,11 +135,47 @@ struct ThemeManager
     {
         switch theme
         {
-        case .bloom:
-            return Color(red: 85/255, green: 90/255, blue: 100/255)
+        case .neoPink, .royale, .softSage:
+            return Color(hex: "36434A")
+        case .foam:
+            return Color(hex: "BFEFCA")
+        case .americana:
+            return Color(hex: "FFE4A6")
+        case .crimson:
+            return Color(hex: "CFAAAA")
+        case .dusk, .dune, .mocha:
+            return Color(hex: "D8BFA8")
+        case .glacier:
+            return Color(hex: "D3ABD3")
+        case .midnightSakura, .dustyLavender:
+            return Color(hex: "D8C5DD")
+        case .vintageTeal:
+            return Color(hex: "C1AB85")
+        case .noirOrange, .eclipse:
+            return Color(hex: "A67D43")
+        case .mistFade:
+            return Color(hex: "DECDDC")
         default:
-            return Color(red: 154/255, green: 164/255, blue: 178/255)
+            return Color(hex: "9AA4B2")
         }
+    }
+}
+
+// Allows us to create colors using hex values like Color(hex: "FF4777").
+extension Color
+{
+    init(hex: String)
+    {
+        let cleanedHex = hex.trimmingCharacters(in: CharacterSet.alphanumerics.inverted)
+        var int: UInt64 = 0
+        
+        Scanner(string: cleanedHex).scanHexInt64(&int)
+        
+        let red = Double((int >> 16) & 0xFF) / 255.0
+        let green = Double((int >> 8) & 0xFF) / 255.0
+        let blue = Double(int & 0xFF) / 255.0
+        
+        self.init(red: red, green: green, blue: blue)
     }
 }
 

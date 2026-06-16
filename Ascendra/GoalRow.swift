@@ -8,11 +8,19 @@ struct GoalRow: View
     var onCheckIn: () -> Void
     var saveGoals: () -> Void
     var onDelete: () -> Void
+    var onOpen: () -> Void
     
     @State private var showXP = false
     @State private var showEditSheet = false
     @State private var editedTitle = ""
     @State private var editedIcon = "target"
+    
+    // Temporary values while editing a goal.
+    // Changes are only saved when Save is tapped.
+    @State private var editedReward = ""
+    @State private var editedCurrentProgress = ""
+    @State private var editedTargetProgress = ""
+    
     @State private var showDeleteConfirmation = false
     
     @State private var dragOffset: CGFloat = 0
@@ -73,6 +81,12 @@ struct GoalRow: View
                     {
                         editedTitle = goal.title
                         editedIcon = goal.icon
+                        
+                        // Load existing goal data into the edit sheet.
+                        editedReward = goal.reward
+                        editedCurrentProgress = "\(goal.currentProgress)"
+                        editedTargetProgress = "\(goal.targetProgress)"
+                        
                         showEditSheet = true
                         
                         withAnimation(.spring())
@@ -128,14 +142,34 @@ struct GoalRow: View
                         .font(.title2)
                 }
                 
-                VStack(alignment: .leading, spacing: 4)
+                VStack(alignment: .leading, spacing: 6)
                 {
                     Text(goal.title)
                         .fontWeight(.semibold)
                         .foregroundColor(.white)
                     
-                    Text("Daily")
-                        .font(.subheadline)
+                    // Only show reward text if a reward exists.
+                    if !goal.reward.isEmpty
+                    {
+                        Text("Reward: \(goal.reward)")
+                            .font(.subheadline)
+                            .foregroundColor(themeSecondaryText)
+                    }
+                    else
+                    {
+                        Text("Daily")
+                            .font(.subheadline)
+                            .foregroundColor(themeSecondaryText)
+                    }
+                    
+                    // Visual progress toward completing the goal.
+                    ProgressView(value: goal.progressPercent)
+                        .tint(themeAccent)
+                    
+                    // Shows exact progress numbers.
+                    // Example: 14 / 20
+                    Text("\(goal.currentProgress) / \(goal.targetProgress)")
+                        .font(.caption)
                         .foregroundColor(themeSecondaryText)
                 }
                 
@@ -179,6 +213,12 @@ struct GoalRow: View
                             if !goal.hasCompletedToday
                             {
                                 goal.hasCompletedToday = true
+                                
+                                // Each first check-in also moves reward progress forward.
+                                if goal.currentProgress < goal.targetProgress
+                                {
+                                    goal.currentProgress += 1
+                                }
                                 
                                 withAnimation(.spring(response: 0.25, dampingFraction: 0.6))
                                 {
@@ -261,6 +301,7 @@ struct GoalRow: View
                         }
                     }
             )
+            
             .onTapGesture
             {
                 if revealedAction != nil
@@ -270,6 +311,10 @@ struct GoalRow: View
                         dragOffset = 0
                         revealedAction = nil
                     }
+                }
+                else
+                {
+                    onOpen()
                 }
             }
             
@@ -305,6 +350,29 @@ struct GoalRow: View
                         .foregroundColor(.white)
                         .cornerRadius(14)
                     
+                    // Reward earned after completing the goal.
+                    TextField("Reward", text: $editedReward)
+                        .padding()
+                        .background(themeCard)
+                        .foregroundColor(.white)
+                        .cornerRadius(14)
+                    
+                    // Allows manual progress adjustment.
+                    TextField("Current progress", text: $editedCurrentProgress)
+                        .keyboardType(.numberPad)
+                        .padding()
+                        .background(themeCard)
+                        .foregroundColor(.white)
+                        .cornerRadius(14)
+                    
+                    // Total amount needed to finish the goal.
+                    TextField("Target progress", text: $editedTargetProgress)
+                        .keyboardType(.numberPad)
+                        .padding()
+                        .background(themeCard)
+                        .foregroundColor(.white)
+                        .cornerRadius(14)
+                    
                     Text("Choose Icon")
                         .font(.headline)
                         .foregroundColor(.white)
@@ -334,8 +402,18 @@ struct GoalRow: View
                         
                         if !trimmedTitle.isEmpty
                         {
+                            // Save edited values back into the goal.
                             goal.title = trimmedTitle
                             goal.icon = editedIcon
+                            
+                            // Remove accidental spaces from reward text.
+                            goal.reward = editedReward.trimmingCharacters(in: .whitespacesAndNewlines)
+                            
+                            // Convert text input into numbers.
+                            // If conversion fails, keep the previous value.
+                            goal.currentProgress = Int(editedCurrentProgress) ?? goal.currentProgress
+                            goal.targetProgress = Int(editedTargetProgress) ?? goal.targetProgress
+                            
                             saveGoals()
                             showEditSheet = false
                         }

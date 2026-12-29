@@ -28,6 +28,11 @@ struct StatCard: View
         return ThemeManager.secondaryText(for: currentTheme)
     }
     
+    var themeCardText: Color
+    {
+        return ThemeManager.cardText(for: currentTheme)
+    }
+    
     var body: some View
     {
         HStack(spacing: 8)
@@ -39,7 +44,7 @@ struct StatCard: View
             {
                 Text(value)
                     .font(.headline)
-                    .foregroundColor(.white)
+                    .foregroundColor(themeCardText)
                 
                 Text(label)
                     .font(.caption)

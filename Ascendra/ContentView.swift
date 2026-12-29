@@ -22,40 +22,39 @@ struct ContentView: View
     
     // Stores text from user when creating new goal.
     @State private var newGoalText = ""
-
+    
     // Stores optional reward when creating a new goal.
-    // Example: Vacation
     @State private var newGoalReward = ""
-
+    
     // Stores progress numbers as text first because TextField uses String.
     @State private var newGoalCurrentProgress = ""
     @State private var newGoalTargetProgress = ""
     
     // Stores most recent earned badge.
     @State private var recentBadge: Badge? = nil
-
+    
     // Stores all earned badges.
     @State private var earnedBadges: [Badge] = []
     
     @State private var checkInHistory: [CheckInRecord] = []
     
     @State private var selectedGoal: Goal? = nil
-
+    
     var currentLevel: Int
     {
         return (xp / 100) + 1
     }
-
+    
     var currentLevelXP: Int
     {
         return xp % 100
     }
-
+    
     var xpNeededForNextLevel: Int
     {
         return 100
     }
-
+    
     var levelProgress: Double
     {
         return Double(currentLevelXP) / Double(xpNeededForNextLevel)
@@ -68,7 +67,7 @@ struct ContentView: View
             $0.isCheckedIn
         }.count
     }
-
+    
     var dailyGoalProgress: Double
     {
         if goals.count == 0
@@ -83,25 +82,37 @@ struct ContentView: View
     {
         return AppTheme(rawValue: selectedTheme) ?? .core
     }
-
+    
     var themeBackground: Color
     {
         return ThemeManager.background(for: currentTheme)
     }
-
+    
     var themeCard: Color
     {
         return ThemeManager.card(for: currentTheme)
     }
-
+    
     var themeAccent: Color
     {
         return ThemeManager.accent(for: currentTheme)
     }
-
+    
     var themeSecondaryText: Color
     {
         return ThemeManager.secondaryText(for: currentTheme)
+    }
+    
+    // Text used directly on the main app background.
+    var themeBackgroundText: Color
+    {
+        return ThemeManager.backgroundText(for: currentTheme)
+    }
+    
+    // Text used inside theme cards.
+    var themeCardText: Color
+    {
+        return ThemeManager.cardText(for: currentTheme)
     }
     
     var body: some View
@@ -117,7 +128,10 @@ struct ContentView: View
                     .contentShape(Rectangle())
                     .onTapGesture
                     {
-                        NotificationCenter.default.post(name: NSNotification.Name("CloseGoalSliders"), object: nil)
+                        NotificationCenter.default.post(
+                            name: NSNotification.Name("CloseGoalSliders"),
+                            object: nil
+                        )
                     }
                 
                 ScrollView
@@ -129,12 +143,21 @@ struct ContentView: View
                             Text("Ascendra")
                                 .font(.largeTitle)
                                 .fontWeight(.bold)
-                                .foregroundColor(.white)
+                                .foregroundColor(themeBackgroundText)
                             
                             Spacer()
                             
-                            StatCard(icon: "flame.fill", value: "\(streak)", label: "Streak")
-                            StatCard(icon: "bolt.fill", value: "\(xp)", label: "XP")
+                            StatCard(
+                                icon: "flame.fill",
+                                value: "\(streak)",
+                                label: "Streak"
+                            )
+                            
+                            StatCard(
+                                icon: "bolt.fill",
+                                value: "\(xp)",
+                                label: "XP"
+                            )
                         }
                         
                         VStack(alignment: .leading, spacing: 12)
@@ -146,7 +169,7 @@ struct ContentView: View
                             Text("“The secret of getting ahead is getting started.”")
                                 .font(.title3)
                                 .fontWeight(.semibold)
-                                .foregroundColor(.white)
+                                .foregroundColor(themeCardText)
                             
                             Text("— Mark Twain")
                                 .font(.subheadline)
@@ -170,7 +193,7 @@ struct ContentView: View
                                 Text("My Goals")
                                     .font(.title2)
                                     .fontWeight(.bold)
-                                    .foregroundColor(.white)
+                                    .foregroundColor(themeBackgroundText)
                                 
                                 Spacer()
                                 
@@ -199,7 +222,7 @@ struct ContentView: View
                                     
                                     Text("Start building momentum.")
                                         .font(.headline)
-                                        .foregroundColor(.white)
+                                        .foregroundColor(themeBackgroundText)
                                     
                                     Text("Add your first goal to begin tracking consistency.")
                                         .font(.subheadline)
@@ -233,7 +256,7 @@ struct ContentView: View
                                 }
                             }
                         }
-
+                        
                         Spacer(minLength: 30)
                     }
                     .padding()
@@ -275,6 +298,7 @@ struct ContentView: View
         }
     }
     
+    // Saves the goals array to UserDefaults as JSON data.
     func saveGoals()
     {
         if let encoded = try? JSONEncoder().encode(goals)
@@ -293,6 +317,7 @@ struct ContentView: View
         saveGoals()
     }
     
+    // Loads saved goals from UserDefaults.
     func loadGoals()
     {
         if let data = UserDefaults.standard.data(forKey: "goals"),
@@ -302,6 +327,7 @@ struct ContentView: View
         }
     }
     
+    // Saves check-in history to UserDefaults.
     func saveCheckInHistory()
     {
         if let encoded = try? JSONEncoder().encode(checkInHistory)
@@ -309,7 +335,8 @@ struct ContentView: View
             UserDefaults.standard.set(encoded, forKey: "checkInHistory")
         }
     }
-
+    
+    // Loads check-in history from UserDefaults.
     func loadCheckInHistory()
     {
         if let data = UserDefaults.standard.data(forKey: "checkInHistory"),
@@ -318,7 +345,8 @@ struct ContentView: View
             checkInHistory = decoded
         }
     }
-
+    
+    // Adds a record whenever a goal is checked in.
     func addCheckInRecord(for goal: Goal)
     {
         let today = DateFormatter.shortDate.string(from: Date())
@@ -333,6 +361,7 @@ struct ContentView: View
         saveCheckInHistory()
     }
     
+    // Saves earned badges to UserDefaults.
     func saveBadges()
     {
         if let encoded = try? JSONEncoder().encode(earnedBadges)
@@ -340,7 +369,8 @@ struct ContentView: View
             UserDefaults.standard.set(encoded, forKey: "earnedBadges")
         }
     }
-
+    
+    // Loads earned badges from UserDefaults.
     func loadBadges()
     {
         if let data = UserDefaults.standard.data(forKey: "earnedBadges"),
@@ -351,6 +381,7 @@ struct ContentView: View
         }
     }
     
+    // Resets daily goal check-ins when a new day begins.
     func resetGoalsIfNewDay()
     {
         let today = DateFormatter.shortDate.string(from: Date())
@@ -374,13 +405,15 @@ struct ContentView: View
         }
     }
     
+    // Handles XP and streak updates after a goal check-in.
     func handleGoalCheckIn()
     {
         xp += 10
         updateStreak()
         checkForBadges()
     }
-
+    
+    // Updates the user's current streak.
     func updateStreak()
     {
         let today = DateFormatter.shortDate.string(from: Date())
@@ -405,7 +438,8 @@ struct ContentView: View
         
         lastCheckInDate = today
     }
-
+    
+    // Resets the streak if the user missed a day.
     func checkForMissedStreak()
     {
         if lastCheckInDate.isEmpty
@@ -425,7 +459,8 @@ struct ContentView: View
             streak = 0
         }
     }
-
+    
+    // Checks whether a saved date was yesterday.
     func isYesterday(_ dateString: String) -> Bool
     {
         guard let savedDate = DateFormatter.shortDate.date(from: dateString)
@@ -436,7 +471,11 @@ struct ContentView: View
         
         let calendar = Calendar.current
         
-        guard let yesterday = calendar.date(byAdding: .day, value: -1, to: Date())
+        guard let yesterday = calendar.date(
+            byAdding: .day,
+            value: -1,
+            to: Date()
+        )
         else
         {
             return false
@@ -445,6 +484,7 @@ struct ContentView: View
         return calendar.isDate(savedDate, inSameDayAs: yesterday)
     }
     
+    // Checks whether the user earned any new badges.
     func checkForBadges()
     {
         if xp >= 10 && !hasBadge(named: "First Check-In")
@@ -474,8 +514,13 @@ struct ContentView: View
             )
         }
     }
-
-    func unlockBadge(title: String, description: String, icon: String)
+    
+    // Creates and stores a newly earned badge.
+    func unlockBadge(
+        title: String,
+        description: String,
+        icon: String
+    )
     {
         let newBadge = Badge(
             title: title,
@@ -487,7 +532,8 @@ struct ContentView: View
         recentBadge = newBadge
         saveBadges()
     }
-
+    
+    // Checks whether the user already owns a badge.
     func hasBadge(named title: String) -> Bool
     {
         return earnedBadges.contains
@@ -502,13 +548,13 @@ struct AddGoalSheet: View
 {
     @Binding var newGoalText: String
     @Binding var goals: [Goal]
-
+    
     @Binding var newGoalReward: String
     @Binding var newGoalCurrentProgress: String
     @Binding var newGoalTargetProgress: String
     
     @State private var selectedIcon = "target"
-
+    
     let goalIcons = [
         "target",
         "book.fill",
@@ -519,7 +565,7 @@ struct AddGoalSheet: View
         "figure.run",
         "fork.knife"
     ]
-
+    
     let iconColumns = [
         GridItem(.flexible()),
         GridItem(.flexible()),
@@ -553,6 +599,16 @@ struct AddGoalSheet: View
         return ThemeManager.accent(for: currentTheme)
     }
     
+    var themeBackgroundText: Color
+    {
+        return ThemeManager.backgroundText(for: currentTheme)
+    }
+    
+    var themeCardText: Color
+    {
+        return ThemeManager.cardText(for: currentTheme)
+    }
+    
     var body: some View
     {
         ZStack
@@ -565,66 +621,78 @@ struct AddGoalSheet: View
                 Text("New Goal")
                     .font(.largeTitle)
                     .fontWeight(.bold)
-                    .foregroundColor(.white)
+                    .foregroundColor(themeBackgroundText)
                 
                 VStack(alignment: .leading, spacing: 6)
                 {
                     Text("Goal Title")
                         .font(.caption)
-                        .foregroundColor(.white.opacity(0.55))
+                        .foregroundColor(themeBackgroundText.opacity(0.55))
                     
-                    TextField("Example: Lose 10 Pounds", text: $newGoalText)
-                        .padding()
-                        .background(themeCard)
-                        .foregroundColor(.white)
-                        .cornerRadius(14)
+                    TextField(
+                        "Example: Lose 10 Pounds",
+                        text: $newGoalText
+                    )
+                    .padding()
+                    .background(themeCard)
+                    .foregroundColor(themeCardText)
+                    .cornerRadius(14)
                 }
-
+                
                 VStack(alignment: .leading, spacing: 6)
                 {
                     Text("Reward")
                         .font(.caption)
-                        .foregroundColor(.white.opacity(0.55))
+                        .foregroundColor(themeBackgroundText.opacity(0.55))
                     
-                    TextField("Example: Vacation", text: $newGoalReward)
-                        .padding()
-                        .background(themeCard)
-                        .foregroundColor(.white)
-                        .cornerRadius(14)
+                    TextField(
+                        "Example: Vacation",
+                        text: $newGoalReward
+                    )
+                    .padding()
+                    .background(themeCard)
+                    .foregroundColor(themeCardText)
+                    .cornerRadius(14)
                 }
-
+                
                 VStack(alignment: .leading, spacing: 6)
                 {
                     Text("Current Progress")
                         .font(.caption)
-                        .foregroundColor(.white.opacity(0.55))
+                        .foregroundColor(themeBackgroundText.opacity(0.55))
                     
-                    TextField("Example: 0", text: $newGoalCurrentProgress)
-                        .keyboardType(.numberPad)
-                        .padding()
-                        .background(themeCard)
-                        .foregroundColor(.white)
-                        .cornerRadius(14)
+                    TextField(
+                        "Example: 0",
+                        text: $newGoalCurrentProgress
+                    )
+                    .keyboardType(.numberPad)
+                    .padding()
+                    .background(themeCard)
+                    .foregroundColor(themeCardText)
+                    .cornerRadius(14)
                 }
-
+                
                 VStack(alignment: .leading, spacing: 6)
                 {
                     Text("Target Progress")
                         .font(.caption)
-                        .foregroundColor(.white.opacity(0.55))
+                        .foregroundColor(themeBackgroundText.opacity(0.55))
                     
-                    TextField("Example: 20", text: $newGoalTargetProgress)
-                        .keyboardType(.numberPad)
-                        .padding()
-                        .background(themeCard)
-                        .foregroundColor(.white)
-                        .cornerRadius(14)
+                    TextField(
+                        "Example: 20",
+                        text: $newGoalTargetProgress
+                    )
+                    .keyboardType(.numberPad)
+                    .padding()
+                    .background(themeCard)
+                    .foregroundColor(themeCardText)
+                    .cornerRadius(14)
                 }
                 
                 Text("Choose Icon")
                     .font(.headline)
-                    .foregroundColor(.white)
-
+                    .foregroundColor(themeBackgroundText)
+                
                 LazyVGrid(columns: iconColumns, spacing: 12)
                 {
                     ForEach(goalIcons, id: \.self)
@@ -636,13 +704,26 @@ struct AddGoalSheet: View
                         {
                             Image(systemName: icon)
                                 .font(.title2)
-                                .foregroundColor(selectedIcon == icon ? .white : themeAccent)
+                                .foregroundColor(
+                                    selectedIcon == icon
+                                    ? .white
+                                    : themeAccent
+                                )
                                 .frame(width: 52, height: 52)
-                                .background(selectedIcon == icon ? themeAccent : themeCard)
+                                .background(
+                                    selectedIcon == icon
+                                    ? themeAccent
+                                    : themeCard
+                                )
                                 .cornerRadius(14)
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 14)
-                                        .stroke(selectedIcon == icon ? themeAccent : Color.white.opacity(0.10), lineWidth: 2)
+                                        .stroke(
+                                            selectedIcon == icon
+                                            ? themeAccent
+                                            : Color.white.opacity(0.10),
+                                            lineWidth: 2
+                                        )
                                 )
                         }
                     }
@@ -650,7 +731,9 @@ struct AddGoalSheet: View
                 
                 Button
                 {
-                    let trimmedGoal = newGoalText.trimmingCharacters(in: .whitespacesAndNewlines)
+                    let trimmedGoal = newGoalText.trimmingCharacters(
+                        in: .whitespacesAndNewlines
+                    )
                     
                     if !trimmedGoal.isEmpty
                     {
@@ -658,9 +741,15 @@ struct AddGoalSheet: View
                             Goal(
                                 title: trimmedGoal,
                                 icon: selectedIcon,
-                                currentProgress: Int(newGoalCurrentProgress) ?? 0,
-                                targetProgress: Int(newGoalTargetProgress) ?? 10,
-                                reward: newGoalReward.trimmingCharacters(in: .whitespacesAndNewlines)
+                                currentProgress: Int(
+                                    newGoalCurrentProgress
+                                ) ?? 0,
+                                targetProgress: Int(
+                                    newGoalTargetProgress
+                                ) ?? 10,
+                                reward: newGoalReward.trimmingCharacters(
+                                    in: .whitespacesAndNewlines
+                                )
                             )
                         )
                         
@@ -692,6 +781,7 @@ struct AddGoalSheet: View
     }
 }
 
+// Shows the user's daily completion progress.
 struct DailyProgressRing: View
 {
     var progressMessage: String
@@ -740,6 +830,11 @@ struct DailyProgressRing: View
         return ThemeManager.secondaryText(for: currentTheme)
     }
     
+    var themeCardText: Color
+    {
+        return ThemeManager.cardText(for: currentTheme)
+    }
+    
     var body: some View
     {
         HStack(spacing: 20)
@@ -747,23 +842,38 @@ struct DailyProgressRing: View
             ZStack
             {
                 Circle()
-                    .stroke(Color.white.opacity(0.10), lineWidth: 14)
+                    .stroke(
+                        Color.white.opacity(0.10),
+                        lineWidth: 14
+                    )
                     .frame(width: 110, height: 110)
                 
                 Circle()
                     .trim(from: 0.0, to: progress)
-                    .stroke(themeAccent, style: StrokeStyle(lineWidth: 14, lineCap: .round))
+                    .stroke(
+                        themeAccent,
+                        style: StrokeStyle(
+                            lineWidth: 14,
+                            lineCap: .round
+                        )
+                    )
                     .frame(width: 110, height: 110)
                     .rotationEffect(.degrees(-90))
-                    .animation(.spring(response: 0.35, dampingFraction: 0.8), value: progress)
+                    .animation(
+                        .spring(
+                            response: 0.35,
+                            dampingFraction: 0.8
+                        ),
+                        value: progress
+                    )
                 
                 VStack(spacing: 2)
                 {
                     Text("\(Int(progress * 100))%")
                         .font(.title2)
                         .fontWeight(.bold)
-                        .foregroundColor(.white)
-
+                        .foregroundColor(themeCardText)
+                    
                     Text("\(completedGoals)/\(totalGoals)")
                         .font(.caption)
                         .foregroundColor(themeSecondaryText)
@@ -775,7 +885,7 @@ struct DailyProgressRing: View
                 Text("Today’s Progress")
                     .font(.title3)
                     .fontWeight(.bold)
-                    .foregroundColor(.white)
+                    .foregroundColor(themeCardText)
                 
                 Text("\(completedGoals) of \(totalGoals) goals checked in")
                     .font(.subheadline)
@@ -784,7 +894,7 @@ struct DailyProgressRing: View
                 Text(progressMessage)
                     .font(.caption)
                     .foregroundColor(themeAccent)
-
+                
                 if completedGoals == totalGoals && totalGoals > 0
                 {
                     Text("Daily Complete")

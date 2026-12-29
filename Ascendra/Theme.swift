@@ -159,6 +159,30 @@ struct ThemeManager
             return Color(hex: "9AA4B2")
         }
     }
+    
+    // Text used directly on the main app background.
+    static func backgroundText(for theme: AppTheme) -> Color
+    {
+        switch theme
+        {
+        case .softSage:
+            return Color(hex: "36434A")
+        default:
+            return .white
+        }
+    }
+    
+    // Text used inside theme cards.
+    static func cardText(for theme: AppTheme) -> Color
+    {
+        switch theme
+        {
+        case .neoPink, .americana, .softSage, .royale:
+            return Color(hex: "36434A")
+        default:
+            return .white
+        }
+    }
 }
 
 // Allows us to create colors using hex values like Color(hex: "FF4777").

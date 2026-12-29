@@ -68,6 +68,16 @@ struct GoalRow: View
         return ThemeManager.secondaryText(for: currentTheme)
     }
     
+    var themeBackgroundText: Color
+    {
+        return ThemeManager.backgroundText(for: currentTheme)
+    }
+    
+    var themeCardText: Color
+    {
+        return ThemeManager.cardText(for: currentTheme)
+    }
+    
     var body: some View
     {
         ZStack
@@ -146,7 +156,7 @@ struct GoalRow: View
                 {
                     Text(goal.title)
                         .fontWeight(.semibold)
-                        .foregroundColor(.white)
+                        .foregroundColor(themeCardText)
                     
                     // Only show reward text if a reward exists.
                     if !goal.reward.isEmpty
@@ -342,19 +352,19 @@ struct GoalRow: View
                     Text("Edit Goal")
                         .font(.largeTitle)
                         .fontWeight(.bold)
-                        .foregroundColor(.white)
+                        .foregroundColor(themeBackgroundText)
                     
                     TextField("Goal title", text: $editedTitle)
                         .padding()
                         .background(themeCard)
-                        .foregroundColor(.white)
+                        .foregroundColor(themeCardText)
                         .cornerRadius(14)
                     
                     // Reward earned after completing the goal.
                     TextField("Reward", text: $editedReward)
                         .padding()
                         .background(themeCard)
-                        .foregroundColor(.white)
+                        .foregroundColor(themeCardText)
                         .cornerRadius(14)
                     
                     // Allows manual progress adjustment.
@@ -362,7 +372,7 @@ struct GoalRow: View
                         .keyboardType(.numberPad)
                         .padding()
                         .background(themeCard)
-                        .foregroundColor(.white)
+                        .foregroundColor(themeCardText)
                         .cornerRadius(14)
                     
                     // Total amount needed to finish the goal.
@@ -370,12 +380,12 @@ struct GoalRow: View
                         .keyboardType(.numberPad)
                         .padding()
                         .background(themeCard)
-                        .foregroundColor(.white)
+                        .foregroundColor(themeCardText)
                         .cornerRadius(14)
                     
                     Text("Choose Icon")
                         .font(.headline)
-                        .foregroundColor(.white)
+                        .foregroundColor(themeBackgroundText)
                     
                     LazyVGrid(columns: iconColumns, spacing: 12)
                     {
